@@ -5,6 +5,7 @@ import {
   Controller,
   InputController,
 } from "#asciiflow/client/controller";
+import { Palette } from "#asciiflow/client/palette";
 import { Toolbar } from "#asciiflow/client/toolbar";
 import { DrawingId, store, ToolMode, useAppStore } from "#asciiflow/client/store";
 import { renderedVersion, screenToCell, View } from "#asciiflow/client/view";
@@ -40,6 +41,7 @@ export const App = () => {
   return (
     <div className={[styles.app, darkMode ? "dark" : ""].join(" ")}>
       <Toolbar />
+      <Palette />
       <View
         {...inputController.getHandlerProps()}
       />
