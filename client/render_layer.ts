@@ -1,3 +1,4 @@
+import { isBoxDrawing } from "#asciiflow/client/characters";
 import { CellContext } from "#asciiflow/client/common";
 import { Characters } from "#asciiflow/client/constants";
 import { ILayerView } from "#asciiflow/client/layer";
@@ -257,26 +258,26 @@ export class LegacyRenderLayer implements ILayerView {
 }
 
 export function cellContext(position: Vector, layer: ILayerView): CellContext {
-  const left = constants.ALL_SPECIAL_VALUES.includes(
+  const left = isBoxDrawing(
     layer.get(position.left())
   );
-  const right = constants.ALL_SPECIAL_VALUES.includes(
+  const right = isBoxDrawing(
     layer.get(position.right())
   );
-  const up = constants.ALL_SPECIAL_VALUES.includes(layer.get(position.up()));
-  const down = constants.ALL_SPECIAL_VALUES.includes(
+  const up = isBoxDrawing(layer.get(position.up()));
+  const down = isBoxDrawing(
     layer.get(position.down())
   );
-  const leftup = constants.ALL_SPECIAL_VALUES.includes(
+  const leftup = isBoxDrawing(
     layer.get(position.left().up())
   );
-  const leftdown = constants.ALL_SPECIAL_VALUES.includes(
+  const leftdown = isBoxDrawing(
     layer.get(position.left().down())
   );
-  const rightup = constants.ALL_SPECIAL_VALUES.includes(
+  const rightup = isBoxDrawing(
     layer.get(position.right().up())
   );
-  const rightdown = constants.ALL_SPECIAL_VALUES.includes(
+  const rightdown = isBoxDrawing(
     layer.get(position.right().down())
   );
   return new CellContext(

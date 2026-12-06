@@ -1,16 +1,17 @@
-import { UNICODE } from "#asciiflow/client/constants";
+import { ICharacterSet, UNICODE } from "#asciiflow/client/constants";
 import { Layer } from "#asciiflow/client/layer";
 import { Vector } from "#asciiflow/client/vector";
 
 export function line(
   startPosition: Vector,
   endPosition: Vector,
-  horizontalFirst?: boolean
+  horizontalFirst?: boolean,
+  characters: ICharacterSet = UNICODE
 ) {
   if (startPosition.x === endPosition.x || startPosition.y === endPosition.y) {
-    return straightLine(startPosition, endPosition);
+    return straightLine(startPosition, endPosition, characters);
   } else {
-    return cornerLine(startPosition, endPosition, horizontalFirst);
+    return cornerLine(startPosition, endPosition, horizontalFirst, characters);
   }
 }
 
@@ -20,38 +21,43 @@ export function line(
 export function cornerLine(
   startPosition: Vector,
   endPosition: Vector,
-  horizontalFirst?: boolean
+  horizontalFirst?: boolean,
+  characters: ICharacterSet = UNICODE
 ) {
   const cornerPosition = horizontalFirst
     ? new Vector(endPosition.x, startPosition.y)
     : new Vector(startPosition.x, endPosition.y);
 
   let layer = new Layer();
-  layer = layer.apply(straightLine(startPosition, cornerPosition))[0];
-  layer = layer.apply(straightLine(cornerPosition, endPosition))[0];
+  layer = layer.apply(straightLine(startPosition, cornerPosition, characters))[0];
+  layer = layer.apply(straightLine(cornerPosition, endPosition, characters))[0];
 
   layer.set(
     cornerPosition,
     horizontalFirst
       ? startPosition.x < endPosition.x
         ? startPosition.y < endPosition.y
-          ? UNICODE.cornerTopRight
-          : UNICODE.cornerBottomRight
+          ? characters.cornerTopRight
+          : characters.cornerBottomRight
         : startPosition.y < endPosition.y
-        ? UNICODE.cornerTopLeft
-        : UNICODE.cornerBottomLeft
+        ? characters.cornerTopLeft
+        : characters.cornerBottomLeft
       : startPosition.y < endPosition.y
       ? startPosition.x < endPosition.x
-        ? UNICODE.cornerBottomLeft
-        : UNICODE.cornerBottomRight
+        ? characters.cornerBottomLeft
+        : characters.cornerBottomRight
       : startPosition.x < endPosition.x
-      ? UNICODE.cornerTopLeft
-      : UNICODE.cornerTopRight
+      ? characters.cornerTopLeft
+      : characters.cornerTopRight
   );
   return layer;
 }
 
-function straightLine(startPosition: Vector, endPosition: Vector) {
+function straightLine(
+  startPosition: Vector,
+  endPosition: Vector,
+  characters: ICharacterSet
+) {
   const layer = new Layer();
   if (startPosition.x !== endPosition.x && startPosition.y !== endPosition.y) {
     throw new Error(
@@ -62,14 +68,14 @@ function straightLine(startPosition: Vector, endPosition: Vector) {
     const top = Math.min(startPosition.y, endPosition.y);
     const bottom = Math.max(startPosition.y, endPosition.y);
     for (let y = top; y <= bottom; y++) {
-      layer.set(new Vector(startPosition.x, y), UNICODE.lineVertical);
+      layer.set(new Vector(startPosition.x, y), characters.lineVertical);
     }
   }
   if (startPosition.y === endPosition.y) {
     const left = Math.min(startPosition.x, endPosition.x);
     const right = Math.max(startPosition.x, endPosition.x);
     for (let x = left; x <= right; x++) {
-      layer.set(new Vector(x, startPosition.y), UNICODE.lineHorizontal);
+      layer.set(new Vector(x, startPosition.y), characters.lineHorizontal);
     }
   }
   return layer;

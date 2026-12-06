@@ -56,6 +56,31 @@ export const ASCII: ICharacterSet = {
   junctionAll: "+",
 };
 
+// Double-line box drawing (CP437). Arrows stay single.
+export const UNICODE_DOUBLE: ICharacterSet = {
+  cornerTopLeft: "╔",
+  cornerTopRight: "╗",
+  cornerBottomRight: "╝",
+  cornerBottomLeft: "╚",
+  arrowLeft: "◄",
+  arrowRight: "►",
+  arrowUp: "▲",
+  arrowDown: "▼",
+  lineVertical: "║",
+  lineHorizontal: "═",
+  junctionDown: "╦",
+  junctionUp: "╩",
+  junctionLeft: "╣",
+  junctionRight: "╠",
+  junctionAll: "╬",
+};
+
+export type LineStyle = "single" | "double";
+
+export function lineCharacters(style: LineStyle): ICharacterSet {
+  return style === "double" ? UNICODE_DOUBLE : UNICODE;
+}
+
 export const SPECIAL_VALUE = UNICODE.junctionAll;
 export const ALT_SPECIAL_VALUE = UNICODE.arrowRight;
 

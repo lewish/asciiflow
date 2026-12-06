@@ -1,0 +1,112 @@
+/* Left sidebar: line styles, fills and symbol brushes. */
+
+.palette {
+  position: fixed;
+  left: var(--space-xl);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  font-family: var(--font-mono);
+  font-size: var(--font-size);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: var(--border);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.section {
+  color: var(--color-text-muted);
+}
+
+.divider {
+  border-top: var(--border);
+  margin: var(--space-xs) calc(-1 * var(--space-md));
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-left: var(--space-md);
+}
+
+.styleBtn,
+.fillBtn {
+  font-family: var(--font-mono);
+  font-size: var(--font-size);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-left: var(--space-md);
+  padding: 2px var(--space-sm);
+  background: none;
+  border: 1px solid transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.styleBtn {
+  margin-left: 0;
+}
+
+.styleBtn:hover,
+.fillBtn:hover,
+.charBtn:hover {
+  background: var(--color-bg-hover);
+  border-color: var(--color-border-light);
+}
+
+.fillSample {
+  min-width: 4ch;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 28px);
+  padding-left: var(--space-md);
+}
+
+.charBtn {
+  font-family: var(--font-mono);
+  font-size: var(--font-size);
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.disabled .charBtn {
+  color: var(--color-text-muted);
+}
+
+.active,
+.active:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: bold;
+}

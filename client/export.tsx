@@ -1,3 +1,4 @@
+import { asciiFor } from "#asciiflow/client/characters";
 import { ASCII, UNICODE } from "#asciiflow/client/constants";
 import styles from "#asciiflow/client/toolbar.module.css";
 import { DrawingId, store, useAppStore } from "#asciiflow/client/store";
@@ -203,7 +204,7 @@ function applyConfig(text: string, exportConfig: IExportConfig) {
       ])
     );
     text = [...text]
-      .map((value) => unicodeToAscii.get(value) || value)
+      .map((value) => unicodeToAscii.get(value) || asciiFor(value) || value)
       .join("");
   }
   if (exportConfig.indent) {

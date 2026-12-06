@@ -1,3 +1,5 @@
+import { JoinRules } from "#asciiflow/client/characters";
+import { LineStyle } from "#asciiflow/client/constants";
 import { DrawBox } from "#asciiflow/client/draw/box";
 import { DrawFreeform } from "#asciiflow/client/draw/freeform";
 import { IDrawFunction } from "#asciiflow/client/draw/function";
@@ -129,6 +131,9 @@ export interface AppState {
 
   // Persistent UI state (synced to localStorage)
   unicode: boolean;
+  lineStyle: LineStyle;
+  autoCrossSingle: boolean;
+  autoCrossDouble: boolean;
   controlsOpen: boolean;
   fileControlsOpen: boolean;
   editControlsOpen: boolean;
@@ -151,6 +156,9 @@ function initialState(): AppState {
     currentCursor: "default",
     modifierKeys: {},
     unicode: readPersistent("unicode", true),
+    lineStyle: readPersistent<LineStyle>("lineStyle", "single"),
+    autoCrossSingle: readPersistent("autoCrossSingle", true),
+    autoCrossDouble: readPersistent("autoCrossDouble", true),
     controlsOpen: readPersistent("controlsOpen", true),
     fileControlsOpen: readPersistent("fileControlsOpen", true),
     editControlsOpen: readPersistent("editControlsOpen", true),
@@ -345,6 +353,28 @@ export const store = {
   },
   setUnicode(value: boolean) {
     setPersistent("unicode", value);
+  },
+
+  // Line style for the box and line tools, and auto-crossing (persistent)
+  get lineStyle() {
+    return useAppStore.getState().lineStyle;
+  },
+  setLineStyle(value: LineStyle) {
+    setPersistent("lineStyle", value);
+  },
+  get joinRules(): JoinRules {
+    // Joining is on unless explicitly switched off.
+    const { autoCrossSingle, autoCrossDouble } = useAppStore.getState();
+    return {
+      single: autoCrossSingle !== false,
+      double: autoCrossDouble !== false,
+    };
+  },
+  setAutoCross(style: LineStyle, value: boolean) {
+    setPersistent(
+      style === "double" ? "autoCrossDouble" : "autoCrossSingle",
+      value
+    );
   },
 
   // Controls open (persistent)
