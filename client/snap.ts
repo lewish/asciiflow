@@ -1,11 +1,16 @@
 import {
+  ALL_JOINS,
+  canJoin,
   connect,
   connectable,
-  connectionGlyph,
   connects,
   disconnect,
   isArrow,
   isBoxDrawing,
+  JoinRules,
+  lineGlyph,
+  styleToward,
+  weight,
 } from "#asciiflow/client/characters";
 import { Direction } from "#asciiflow/client/direction";
 import { Layer, LayerView } from "#asciiflow/client/layer";
@@ -16,7 +21,9 @@ export function snap(
   committed: Layer,
   // Cells we must NOT normalise — the content being moved/drawn (e.g. a moved
   // box). We tidy the structure around it, never the thing itself.
-  protect: Set<string> = new Set()
+  protect: Set<string> = new Set(),
+  // Which line styles may join where they meet (see canJoin).
+  joins: JoinRules = ALL_JOINS
 ) {
   const layer = new Layer();
   const modifiedScratch = new LayerView([scratch, layer]);
@@ -37,14 +44,16 @@ export function snap(
         continue;
       }
       // Connect to adjacent box drawing characters.
+      const adjacentWeight = weight(adjacentValue, direction.opposite());
       if (
-        connects(adjacentValue, direction.opposite()) &&
+        adjacentWeight &&
         !connects(value, direction) &&
-        connectable(value, direction)
+        connectable(value, direction) &&
+        canJoin(styleToward(value, direction), adjacentWeight, joins)
       ) {
         layer.set(
           position,
-          connect(modifiedScratch.get(position), [direction])
+          connect(modifiedScratch.get(position), [direction], adjacentWeight)
         );
       }
       // Connect adjacent box drawing characters to this character. Base this on
@@ -54,14 +63,20 @@ export function snap(
       const currentAdjacent = layer.has(adjacentPosition)
         ? layer.get(adjacentPosition)
         : adjacentValue;
+      const valueWeight = weight(value, direction);
       if (
-        connects(value, direction) &&
+        valueWeight &&
         !connects(currentAdjacent, direction.opposite()) &&
-        connectable(currentAdjacent, direction.opposite())
+        connectable(currentAdjacent, direction.opposite()) &&
+        canJoin(
+          styleToward(currentAdjacent, direction.opposite()),
+          valueWeight,
+          joins
+        )
       ) {
         layer.set(
           adjacentPosition,
-          connect(currentAdjacent, [direction.opposite()])
+          connect(currentAdjacent, [direction.opposite()], valueWeight)
         );
       }
     }
@@ -139,11 +154,18 @@ export function snap(
       if (!isBoxDrawing(value) || isArrow(value)) {
         continue;
       }
-      const dirs = Direction.ALL.filter((direction) => {
-        const neighbour = stateAt(position.add(direction));
-        return isBoxDrawing(neighbour) && connects(neighbour, direction.opposite());
+      // Each arm takes the style of the neighbour connecting to it, if the
+      // two styles are allowed to join.
+      const arms = Direction.ALL.map((direction) => {
+        const neighbourWeight = weight(
+          stateAt(position.add(direction)),
+          direction.opposite()
+        );
+        return canJoin(styleToward(value, direction), neighbourWeight, joins)
+          ? neighbourWeight
+          : 0;
       });
-      const glyph = connectionGlyph(dirs);
+      const glyph = lineGlyph(arms, value);
       if (glyph && glyph !== value) {
         layer.set(position, glyph);
       }

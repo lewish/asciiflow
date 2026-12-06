@@ -1,10 +1,12 @@
 import {
+  canJoin,
   connect,
   connectable,
-  connects,
   disconnect,
+  styleToward,
+  weight,
 } from "#asciiflow/client/characters";
-import { UNICODE } from "#asciiflow/client/constants";
+import { lineCharacters, UNICODE } from "#asciiflow/client/constants";
 import { Direction } from "#asciiflow/client/direction";
 import { AbstractDrawFunction } from "#asciiflow/client/draw/function";
 import { line } from "#asciiflow/client/draw/utils";
@@ -39,7 +41,11 @@ export class DrawLine extends AbstractDrawFunction {
     }
     const layer = new Layer();
     // Try to infer line orientation.
-    const characters = UNICODE;
+    // Arrows are always single; plain lines use the chosen style.
+    const characters = this.isArrow
+      ? UNICODE
+      : lineCharacters(store.lineStyle);
+    const joins = store.joinRules;
     const startContext = cellContext(
       this.startPosition,
       store.currentCanvas.committed
@@ -63,7 +69,9 @@ export class DrawLine extends AbstractDrawFunction {
       (horizontalStart || verticalEnd) !==
       (modifierKeys.ctrl || modifierKeys.shift);
 
-    layer.setFrom(line(this.startPosition, this.endPosition, horizontalFirst));
+    layer.setFrom(
+      line(this.startPosition, this.endPosition, horizontalFirst, characters)
+    );
 
     if (this.isArrow) {
       layer.set(
@@ -97,14 +105,23 @@ export class DrawLine extends AbstractDrawFunction {
     for (const position of this.isArrow
       ? [this.startPosition]
       : [this.startPosition, this.endPosition]) {
+      const incomingWeight = (direction: Direction) =>
+        weight(combined.get(position.add(direction)), direction.opposite());
       const incomingConnections = Direction.ALL.filter(
         (direction) =>
-          connects(
-            combined.get(position.add(direction)),
-            direction.opposite()
-          ) && connectable(layer.get(position), direction)
+          connectable(layer.get(position), direction) &&
+          canJoin(
+            styleToward(layer.get(position), direction),
+            incomingWeight(direction),
+            joins
+          )
       );
-      layer.set(position, connect(layer.get(position), incomingConnections));
+      for (const direction of incomingConnections) {
+        layer.set(
+          position,
+          connect(layer.get(position), direction, incomingWeight(direction))
+        );
+      }
       layer.set(
         position,
         disconnect(
@@ -116,7 +133,9 @@ export class DrawLine extends AbstractDrawFunction {
       );
     }
 
-    layer.setFrom(snap(layer, store.currentCanvas.committed));
+    layer.setFrom(
+      snap(layer, store.currentCanvas.committed, undefined, store.joinRules)
+    );
 
     store.currentCanvas.setScratchLayer(layer);
   }
